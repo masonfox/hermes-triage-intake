@@ -1,0 +1,15 @@
+name: hermes-triage-intake
+label: Triage Intake
+version: 0.1.0
+description: >
+  Bearer-token endpoint that creates a Triage card from an iOS Shortcut. POST /api/plugins/hermes-triage-intake/intake
+  with {title, body?, idempotency_key?}; always creates a triage card (no assignee, created_by=ios-shortcut) on the
+  default board and returns only {id, status, deduped}. Tokens live in ~/.hermes/secrets/triage-intake.tokens and
+  reload on change, so revocation needs no restart. No model calls.
+author: Mason Fox
+license: MIT
+homepage: https://github.com/masonfox/hermes-triage-intake
+requires_hermes: ">=0.22.0"
+tags: [dashboard, kanban, auth]
+provides_tools: []
+provides_hooks: []

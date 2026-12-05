@@ -1,0 +1,84 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # The Hermes core the plugin is validated against (v0.23.6, the version running on the Mac mini).
+  HERMES_AGENT_REF: a6d60eda2aa6d0bf59189a79647ca8e35600a141
+
+jobs:
+  test:
+    name: pytest against hermes-agent core
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: plugin
+      - uses: actions/checkout@v4
+        with:
+          repository: NousResearch/hermes-agent
+          ref: ${{ env.HERMES_AGENT_REF }}
+          path: hermes-agent
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: Install hermes-agent (with core's uv overrides) and test deps
+        run: |
+          python -m pip install uv
+          python -c 'import sys,tomllib; print("\n".join(tomllib.load(open(sys.argv[1], "rb")).get("tool", {}).get("uv", {}).get("override-dependencies", [])))' hermes-agent/pyproject.toml > "$RUNNER_TEMP/core-overrides.txt"
+          pyexe=$(python -c 'import sys; print(sys.executable)')
+          python -m uv pip install --python "$pyexe" --override "$RUNNER_TEMP/core-overrides.txt" -e ./hermes-agent -r plugin/requirements-dev.txt
+      - name: pytest (includes the post-update smoke test)
+        working-directory: plugin
+        run: python -m pytest
+
+  validate:
+    name: hermes plugins validate (zero failures, zero warnings)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: plugin
+      - uses: actions/checkout@v4
+        with:
+          repository: NousResearch/hermes-agent
+          ref: ${{ env.HERMES_AGENT_REF }}
+          path: hermes-agent
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install hermes-agent (as Hermes installs itself, with core's uv overrides)
+        run: |
+          python -m pip install uv
+          python -c 'import sys,tomllib; print("\n".join(tomllib.load(open(sys.argv[1], "rb")).get("tool", {}).get("uv", {}).get("override-dependencies", [])))' hermes-agent/pyproject.toml > "$RUNNER_TEMP/core-overrides.txt"
+          pyexe=$(python -c 'import sys; print(sys.executable)')
+          python -m uv pip install --python "$pyexe" --override "$RUNNER_TEMP/core-overrides.txt" -e ./hermes-agent
+      - name: Validate (fails on any failure or warning line)
+        env:
+          HERMES_HOME: ${{ runner.temp }}/hermes-home
+          PYTHONPATH: ${{ github.workspace }}/hermes-agent
+          NO_COLOR: "1"
+        run: |
+          set -o pipefail
+          python -m hermes_cli.main plugins validate plugin --install-deps 2>&1 | tee "$RUNNER_TEMP/validate.txt"
+          node plugin/scripts/check-validate-output.mjs "$RUNNER_TEMP/validate.txt"
+
+  openspec:
+    name: openspec validate --strict
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npx --yes @fission-ai/openspec@2.1.1 validate triage-intake-endpoint --strict

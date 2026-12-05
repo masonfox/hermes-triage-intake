@@ -1,0 +1,4 @@
+# Tests run against the real hermes-agent core (kanban_db, token_auth seam); CI installs it at the pinned ref.
+pytest>=8
+# CI pin: opentelemetry-api 1.46 broke fastapi telemetry; not plugin code.
+opentelemetry-api<1.46
