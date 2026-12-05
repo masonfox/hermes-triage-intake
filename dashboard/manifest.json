@@ -1,0 +1,12 @@
+{
+  "name": "hermes-triage-intake",
+  "label": "Triage Intake",
+  "description": "Backend-only: bearer-token POST /intake that creates a Triage card for the iOS Shortcut.",
+  "icon": "Inbox",
+  "version": "0.1.0",
+  "tab": {
+    "path": "/hermes-triage-intake",
+    "hidden": true
+  },
+  "api": "plugin_api.py"
+}
