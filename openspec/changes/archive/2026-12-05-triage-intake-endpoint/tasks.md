@@ -15,4 +15,4 @@
 ## 4. Ship
 - [x] 4.1 README with install, Shortcut and rotation steps
 - [x] 4.2 HKB how-to and rotation doc (hermes repo)
-- [ ] 4.3 Mason: install, enable, generate token, restart (see PR)
+- [x] 4.3 Mason: install, enable, generate token, restart (see PR)
