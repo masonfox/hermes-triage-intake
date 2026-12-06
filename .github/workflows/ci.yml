@@ -81,4 +81,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: npx --yes @fission-ai/openspec@2.1.1 validate triage-intake-endpoint --strict
+      - run: npx --yes @fission-ai/openspec@2.1.1 validate --all --strict
